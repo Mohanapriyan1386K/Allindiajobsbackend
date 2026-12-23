@@ -8,6 +8,7 @@ const admin = require('../controller/adminController');
 const adminAuth = require('../controller/adminAuthController');
 const media = require('../controller/mediaController');
 const premium = require('../controller/premiumController');
+const banners = require('../controller/bannerController');
 const { send } = require('../utils/http');
 const mongoose = require('mongoose');
 
@@ -39,6 +40,7 @@ router.get('/jobs/:id', discovery.getJob);
 router.get('/companies', authenticate, premium.requirePremium, discovery.listCompanies);
 router.get('/companies/:id', authenticate, premium.requirePremium, discovery.getCompany);
 router.get('/categories', discovery.listCategories);
+router.get('/banners', banners.listPublic);
 
 router.post('/admin/jobs', authenticateAdmin, adminRole, admin.createJob);
 router.get('/admin/jobs', authenticateAdmin, adminRole, admin.listAdminJobs);
@@ -54,6 +56,11 @@ router.post('/admin/categories', authenticateAdmin, adminRole, admin.createCateg
 router.get('/admin/categories', authenticateAdmin, adminRole, admin.listAdminCategories);
 router.patch('/admin/categories/:id', authenticateAdmin, adminRole, admin.updateCategory);
 router.delete('/admin/categories/:id', authenticateAdmin, adminRole, admin.deleteCategory);
+router.post('/admin/banners', authenticateAdmin, adminRole, banners.create);
+router.get('/admin/banners', authenticateAdmin, adminRole, banners.listAdmin);
+router.patch('/admin/banners/:id', authenticateAdmin, adminRole, banners.update);
+router.patch('/admin/banners/:id/status', authenticateAdmin, adminRole, banners.setStatus);
+router.delete('/admin/banners/:id', authenticateAdmin, adminRole, banners.remove);
 router.get('/admin/dashboard', authenticateAdmin, adminRole, admin.dashboard);
 router.get('/admin/premium/offer', authenticateAdmin, adminRole, premium.getAdminOffer);
 router.patch('/admin/premium/offer', authenticateAdmin, superAdminRole, premium.updateOffer);

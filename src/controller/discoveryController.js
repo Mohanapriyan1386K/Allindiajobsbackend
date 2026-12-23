@@ -2,6 +2,7 @@ const Job = require('../models/Job');
 const Company = require('../models/Company');
 const Category = require('../models/Category');
 const Entitlement = require('../models/Entitlement');
+const Banner = require('../models/Banner');
 const { send, parsePagination, paginationMeta, objectId, escapeRegex, httpError } = require('../utils/http');
 
 function publicJobFilter(query) {
@@ -90,7 +91,7 @@ async function home(req, res) {
   const now = new Date();
   const jobFilter = { status: 'published', $or: [{ applicationDeadline: null }, { applicationDeadline: { $gte: now } }] };
   const hasDirectoryAccess = req.user && await Entitlement.exists({ userId: req.user._id, productCode: 'premium-company-directory', status: 'active', $or: [{ expiresAt: null }, { expiresAt: { $gt: now } }] });
-  const [latestJobs, featuredJobs, featuredCompanies, categories] = await Promise.all([
+  const [latestJobs, featuredJobs, featuredCompanies, categories, banners] = await Promise.all([
     Job.find(jobFilter).sort({ publishedAt: -1, _id: -1 }).limit(10).populate('companyId', 'name slug logoUrl'),
     Job.find({ ...jobFilter, isFeatured: true }).sort({ publishedAt: -1, _id: -1 }).limit(8).populate('companyId', 'name slug logoUrl'),
     hasDirectoryAccess ? Company.find({ status: 'published', isFeatured: true }).sort({ name: 1 }).limit(8) : [],
@@ -100,8 +101,9 @@ async function home(req, res) {
       { $addFields: { count: { $ifNull: [{ $arrayElemAt: ['$jobCount.count', 0] }, 0] } } },
       { $project: { jobCount: 0 } }, { $sort: { sortOrder: 1, name: 1 } },
     ]),
+    Banner.find({ status: 'published' }).sort({ sortOrder: 1, createdAt: -1, _id: -1 }).select('name imageUrl description clickUrl sortOrder'),
   ]);
-  return send(res, { latestJobs, featuredJobs, featuredCompanies, categories });
+  return send(res, { latestJobs, featuredJobs, featuredCompanies, categories, banners });
 }
 
 module.exports = { listJobs, getJob, listCompanies, getCompany, listCategories, home };

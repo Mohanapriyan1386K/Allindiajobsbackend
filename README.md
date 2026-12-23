@@ -28,6 +28,10 @@ The mobile app signs in with Google using Firebase Authentication, then sends it
 
 Set `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` in the backend `.env`. The admin panel requests a short-lived upload signature from `POST /api/v1/admin/media/signature`, then sends the selected image directly to Cloudinary. Keep the API secret on the backend only. Company logo URLs are saved in `logoUrl`; optional job image URLs are saved in `imageUrl`.
 
+## Banners
+
+Admins can create, edit, publish, archive, and delete banners with a name, Cloudinary image, description, sort order, and optional tap destination URL. Published banners are returned by both `GET /api/v1/banners` and the `banners` field in `GET /api/v1/home`; draft, archived, and deleted banners are omitted. Banner image upload signatures use `resourceType: "banner-image"` and the `all-india-jobs/banners` Cloudinary folder.
+
 ## Premium company directory payments
 
 Configure `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET` in the backend `.env`; the secret values are never sent to the app. In the Razorpay dashboard, register `POST /api/v1/webhooks/razorpay` and subscribe to `payment.captured` and `payment.failed`. The admin panel's Premium offer screen lets a super admin set the one-time INR price and pause new purchases. Successful capture grants lifetime access to that user's company directory.
