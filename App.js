@@ -5,6 +5,25 @@ const { env } = require('./src/config/env');
 const { generalLimiter } = require('./src/Middleware/rateLimit');
 const apiRouter = require('./src/routers');
 const { notFound, errorHandler } = require('./src/Middleware/errorHandler');
+const { connectDatabase } = require('./src/config/database');
+const { ensureBootstrapAdmin } = require('./src/service/bootstrapAdmin');
+const { validateEnv } = require('./src/config/env');
+
+let initialization;
+
+async function initializeBackend() {
+  validateEnv();
+  if (!initialization) {
+    initialization = (async () => {
+      await connectDatabase(env.mongoUri);
+      await ensureBootstrapAdmin();
+    })().catch((error) => {
+      initialization = undefined;
+      throw error;
+    });
+  }
+  return initialization;
+}
 
 function createApp() {
   const app = express();
@@ -23,7 +42,13 @@ function createApp() {
   app.use(express.json({ limit: '1mb', strict: true, verify(req, res, buffer) {
     if (req.originalUrl?.startsWith('/api/v1/webhooks/razorpay')) req.rawBody = Buffer.from(buffer);
   } }));
+  app.use((req, res, next) => {
+    initializeBackend().then(() => next()).catch(next);
+  });
   app.use(generalLimiter);
+  app.get('/', (req, res) => {
+    res.json({ success: true, message: 'All India Jobs API is running', health: '/api/v1/health' });
+  });
   app.use('/api/v1', apiRouter);
   app.use(notFound);
   app.use(errorHandler);
