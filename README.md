@@ -16,7 +16,7 @@ REST API for the All India Jobs mobile app and admin panel. Razorpay one-time pr
 4. Set `ADMIN_EMAIL`, `ADMIN_PASSWORD` (12+ characters), `ADMIN_NAME`, and a random `ADMIN_AUTH_SECRET` (32+ characters) in `.env`. On first server start, the backend automatically creates the initial super admin if the admin collection is empty. `npm run seed:admin` is also available for manual setup.
 5. Run `npm run dev` during development or `npm start` to start the API.
 
-The API listens on port 4000 by default. Health is available at `GET /api/v1/health`.
+The API listens on port 4000 by default. Health is available at `GET /api/v1/health`; on Vercel, the deployment root (`/`) rewrites to this health endpoint.
 
 ## Firebase configuration
 
