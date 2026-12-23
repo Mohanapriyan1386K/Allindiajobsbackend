@@ -53,6 +53,18 @@ async function authenticate(req, res, next) {
   }
 }
 
+async function optionalAuthenticate(req, res, next) {
+  try {
+    const bearer = (req.get('authorization') || '').match(/^Bearer\s+(.+)$/i)?.[1];
+    if (bearer && !bearer.startsWith('adm.')) {
+      const decoded = await readFirebaseToken(req);
+      const user = await User.findOne({ firebaseUid: decoded.uid, status: 'active' });
+      if (user) { req.user = user; req.firebaseToken = decoded; }
+    }
+  } catch { /* Home remains available to signed-out or stale-token visitors. */ }
+  return next();
+}
+
 function allowRoles(...roles) {
   return (req, res, next) => {
     if (!req.user || !roles.includes(req.user.role)) return next(httpError(403, 'Insufficient permissions'));
@@ -75,4 +87,4 @@ async function authenticateAdmin(req, res, next) {
   }
 }
 
-module.exports = { verifyFirebaseToken, authenticate, authenticateAdmin, allowRoles };
+module.exports = { verifyFirebaseToken, authenticate, optionalAuthenticate, authenticateAdmin, allowRoles };

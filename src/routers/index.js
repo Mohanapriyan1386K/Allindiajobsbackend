@@ -1,5 +1,5 @@
 const express = require('express');
-const { verifyFirebaseToken, authenticate, authenticateAdmin, allowRoles } = require('../Middleware/auth');
+const { verifyFirebaseToken, authenticate, optionalAuthenticate, authenticateAdmin, allowRoles } = require('../Middleware/auth');
 const { authLimiter } = require('../Middleware/rateLimit');
 const auth = require('../controller/authController');
 const user = require('../controller/userController');
@@ -33,7 +33,7 @@ router.get('/users/me/saved-jobs', authenticate, user.savedJobs);
 router.put('/users/me/saved-jobs/:jobId', authenticate, user.saveJob);
 router.delete('/users/me/saved-jobs/:jobId', authenticate, user.unsaveJob);
 
-router.get('/home', discovery.home);
+router.get('/home', optionalAuthenticate, discovery.home);
 router.get('/jobs', discovery.listJobs);
 router.get('/jobs/:id', discovery.getJob);
 router.get('/companies', authenticate, premium.requirePremium, discovery.listCompanies);
