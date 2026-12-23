@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "env": {
+    "NODE_OPTIONS": "--experimental-require-module",
+    "CLIENT_ORIGINS": "https://crowdfunding-admin-livid.vercel.app,https://crowdfundinglandingwebsite.vercel.app"
+  }
+}
