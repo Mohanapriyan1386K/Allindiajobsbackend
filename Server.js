@@ -28,4 +28,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { start };
+module.exports = { start, createApp };
