@@ -66,6 +66,7 @@ router.get('/admin/premium/offer', authenticateAdmin, adminRole, premium.getAdmi
 router.patch('/admin/premium/offer', authenticateAdmin, superAdminRole, premium.updateOffer);
 router.get('/admin/payments', authenticateAdmin, adminRole, premium.listPayments);
 router.get('/admin/me', authenticateAdmin, adminRole, adminAuth.me);
+router.patch('/admin/me/password', authenticateAdmin, adminRole, adminAuth.changePassword);
 router.post('/admin/media/signature', authenticateAdmin, adminRole, media.signUpload);
 router.get('/admin/admins', authenticateAdmin, superAdminRole, adminAuth.list);
 router.post('/admin/admins', authenticateAdmin, superAdminRole, adminAuth.create);

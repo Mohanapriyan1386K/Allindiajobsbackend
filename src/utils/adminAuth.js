@@ -21,7 +21,7 @@ function secret() {
 }
 
 function signAdminToken(admin) {
-  const payload = Buffer.from(JSON.stringify({ sub: String(admin._id), exp: Date.now() + 8 * 60 * 60 * 1000, typ: 'admin' })).toString('base64url');
+  const payload = Buffer.from(JSON.stringify({ sub: String(admin._id), ver: Number(admin.tokenVersion || 0), exp: Date.now() + 8 * 60 * 60 * 1000, typ: 'admin' })).toString('base64url');
   const signature = crypto.createHmac('sha256', secret()).update(payload).digest('base64url');
   return `adm.${payload}.${signature}`;
 }

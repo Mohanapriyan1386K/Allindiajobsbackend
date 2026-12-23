@@ -30,8 +30,8 @@ async function authenticate(req, res, next) {
     if (bearer?.startsWith('adm.')) {
       const payload = verifyAdminToken(bearer);
       if (!payload) throw httpError(401, 'Admin session is invalid or expired');
-      const admin = await AdminAccount.findById(payload.sub);
-      if (!admin || admin.status !== 'active') throw httpError(401, 'Admin account is unavailable');
+      const admin = await AdminAccount.findById(payload.sub).select('+tokenVersion');
+      if (!admin || admin.status !== 'active' || (payload.ver ?? 0) !== Number(admin.tokenVersion || 0)) throw httpError(401, 'Admin account is unavailable or its session has expired');
       req.user = admin;
       req.adminAccount = true;
       return next();
@@ -77,8 +77,8 @@ async function authenticateAdmin(req, res, next) {
     const token = (req.get('authorization') || '').match(/^Bearer\s+(.+)$/i)?.[1];
     const payload = token?.startsWith('adm.') ? verifyAdminToken(token) : null;
     if (!payload) throw httpError(401, 'A valid email/password admin session is required');
-    const admin = await AdminAccount.findById(payload.sub);
-    if (!admin || admin.status !== 'active') throw httpError(401, 'Admin account is unavailable');
+    const admin = await AdminAccount.findById(payload.sub).select('+tokenVersion');
+    if (!admin || admin.status !== 'active' || (payload.ver ?? 0) !== Number(admin.tokenVersion || 0)) throw httpError(401, 'Admin account is unavailable or its session has expired');
     req.user = admin;
     req.adminAccount = true;
     return next();
