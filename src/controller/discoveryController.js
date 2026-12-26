@@ -1,7 +1,7 @@
 const Job = require('../models/Job');
 const Company = require('../models/Company');
-const Category = require('../models/Category');
 const Entitlement = require('../models/Entitlement');
+const Category = require('../models/Category');
 const Banner = require('../models/Banner');
 const { send, parsePagination, paginationMeta, objectId, escapeRegex, httpError } = require('../utils/http');
 

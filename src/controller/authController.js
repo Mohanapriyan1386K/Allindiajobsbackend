@@ -7,10 +7,11 @@ async function syncProfile(req, res) {
   if (provider !== 'google.com') throw httpError(403, 'Google sign-in is required');
   const user = await User.findOneAndUpdate(
     { firebaseUid: token.uid },
-    { $set: { name: token.name || '', email: token.email || '', photoUrl: token.picture || '', provider: 'google', lastLoginAt: new Date() }, $setOnInsert: { role: 'user', status: 'active' } },
+    { $set: { email: token.email || '', photoUrl: token.picture || '', provider: 'google', lastLoginAt: new Date() }, $setOnInsert: { name: token.name || '', role: 'user', status: 'active' } },
     { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true },
   );
   if (user.status !== 'active') throw httpError(user.status === 'blocked' ? 403 : 401, 'This account is not active');
+  await user.populate('preferredCategories', 'name');
   return send(res, { user }, { message: 'Profile synchronized' });
 }
 

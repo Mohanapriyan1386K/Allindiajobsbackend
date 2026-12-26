@@ -4,7 +4,7 @@
 
 This file converts the supplied All India Jobs Backend FRD (version 1.0, 21 December 2026) into an implementation checklist for this repository. The FRD is the source of product requirements; this plan records implementation choices where the starter repository is empty.
 
-The backend will provide a versioned JSON REST API for the React Native client and web admin panel. The MVP includes Firebase-authenticated user profiles, public job and company discovery, admin CRUD and publishing workflows, categories, dashboard summaries, and admin audit history. Payments, premium entitlements, push notifications, employer self-service, and scraping remain deferred as the FRD specifies.
+The backend provides a versioned JSON REST API for the React Native client and web admin panel. It includes Firebase-authenticated user profiles, public job and company discovery, admin CRUD and publishing workflows, categories, dashboard summaries, audit history, per-user saved jobs, and Razorpay-backed premium entitlements. Push notifications, employer self-service, and scraping remain deferred.
 
 ## Repository decisions
 
@@ -13,7 +13,7 @@ The backend will provide a versioned JSON REST API for the React Native client a
 - Use Mongoose models and MongoDB indexes. Validate request data in shared middleware/helpers without trusting client-supplied MongoDB query operators.
 - Verify Firebase ID tokens with Firebase Admin SDK. Admin roles are stored only on server-managed user records; a Google sign-in never grants admin access.
 - Firebase and MongoDB credentials are environment-provided. No secrets belong in source control.
-- Public company access is enabled at launch because the FRD makes the access policy a decision and premium gating is out of MVP scope. There is no first-ten-jobs counter or payment enforcement.
+- Premium company-directory access is controlled by a server-side entitlement granted only after payment verification. The mobile app receives the Razorpay key ID from an authenticated server-created order; the key secret stays on the backend.
 
 ## Suggested structure
 
@@ -38,7 +38,7 @@ The existing folder names are retained to avoid gratuitous churn. New modules sh
 2. Firebase token verification, user sync/profile endpoints, server-controlled RBAC, account deletion.
 3. Company and category models, public search, admin management and audit events.
 4. Job models, admin lifecycle, public search/filter/pagination, saved jobs.
-5. Dashboard and user/audit administration, operational setup and API usage documentation.
+5. Dashboard, user/audit administration, per-user saved-job sync, premium payment verification, and API setup documentation.
 
 ## MVP API map
 
@@ -64,7 +64,7 @@ List endpoints use bounded `page` and `limit`, stable sorting, and `{ success, m
 - Categories are typed (job category or company industry), slugged, sortable, and deactivated rather than deleted while referenced.
 - Saved jobs have a unique user/job pair to prevent duplicates.
 - Audit logs are append-only through the application API. Only super admins can read them.
-- Payment and entitlement collections are not active in this MVP.
+- Payment records and premium entitlements are stored server-side; only verified captured orders grant access.
 
 ## Configuration and deployment inputs
 

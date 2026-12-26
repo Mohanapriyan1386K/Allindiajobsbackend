@@ -3,17 +3,22 @@ const { env } = require('./env');
 let auth;
 function getFirebaseAuth() {
   if (auth) return auth;
-  const { initializeApp, cert, getApps } = require('firebase-admin/app');
+  const { initializeApp, cert, applicationDefault, getApps } = require('firebase-admin/app');
   const { getAuth } = require('firebase-admin/auth');
   const projectId = env.firebaseProjectId;
   const clientEmail = process.env.FIREBASE_CLIENT_EMAIL;
   const privateKey = process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n');
-  if (!projectId || !clientEmail || !privateKey) {
+  const hasServiceAccount = Boolean(clientEmail && privateKey);
+  const hasApplicationCredentials = Boolean(process.env.GOOGLE_APPLICATION_CREDENTIALS || process.env.GOOGLE_CLOUD_PROJECT || projectId);
+  if (!hasServiceAccount && !hasApplicationCredentials) {
     const error = new Error('Firebase Admin is not configured');
     error.status = 503;
     throw error;
   }
-  const app = getApps()[0] || initializeApp({ credential: cert({ projectId, clientEmail, privateKey }) });
+  const credential = hasServiceAccount
+    ? cert({ projectId, clientEmail, privateKey })
+    : applicationDefault();
+  const app = getApps()[0] || initializeApp({ credential, ...(projectId ? { projectId } : {}) });
   auth = getAuth(app);
   return auth;
 }

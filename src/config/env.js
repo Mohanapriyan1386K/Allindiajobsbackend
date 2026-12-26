@@ -17,8 +17,6 @@ const env = {
   razorpayKeyId: process.env.RAZORPAY_KEY_ID,
   razorpayKeySecret: process.env.RAZORPAY_KEY_SECRET,
   razorpayWebhookSecret: process.env.RAZORPAY_WEBHOOK_SECRET,
-  corsOrigins: (process.env.CORS_ORIGINS || 'http://localhost:3000,http://localhost:5173')
-    .split(',').map((origin) => origin.trim()).filter(Boolean),
   rateLimitWindowMs: Number(process.env.RATE_LIMIT_WINDOW_MS || 60_000),
   rateLimitMax: Number(process.env.RATE_LIMIT_MAX || 120),
   authRateLimitMax: Number(process.env.AUTH_RATE_LIMIT_MAX || 10),
@@ -28,9 +26,6 @@ function validateEnv() {
   if (!env.mongoUri) throw new Error('MONGODB_URI is required');
   if (!Number.isInteger(env.port) || env.port < 1 || env.port > 65535) {
     throw new Error('PORT must be a valid TCP port');
-  }
-  if (env.nodeEnv === 'production' && env.corsOrigins.includes('*')) {
-    throw new Error('Wildcard CORS is not allowed in production');
   }
   if (env.adminAuthSecret && env.adminAuthSecret.length < 32) {
     throw new Error('ADMIN_AUTH_SECRET must contain at least 32 characters');

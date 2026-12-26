@@ -11,7 +11,7 @@ REST API for the All India Jobs mobile app and admin panel. Razorpay one-time pr
 ## Run locally
 
 1. Install dependencies with `npm install`.
-2. Copy `.env.example` to `.env` and set `MONGODB_URI`, Firebase service account values, and allowed browser origins.
+2. Copy `.env.example` to `.env` and set `MONGODB_URI`, Firebase Admin credentials, and the admin bootstrap values.
 3. Run `npm run seed:categories` once to create the initial job categories and company industries.
 4. Set `ADMIN_EMAIL`, `ADMIN_PASSWORD` (12+ characters), `ADMIN_NAME`, and a random `ADMIN_AUTH_SECRET` (32+ characters) in `.env`. On first server start, the backend automatically creates the initial super admin if the admin collection is empty. `npm run seed:admin` is also available for manual setup.
 5. Run `npm run dev` during development or `npm start` to start the API.
@@ -20,7 +20,7 @@ The API listens on port 4000 by default. Health is available at `GET /api/v1/hea
 
 ## Firebase configuration
 
-The mobile app signs in with Google using Firebase Authentication, then sends its Firebase ID token as `Authorization: Bearer <token>`. Set `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, and `FIREBASE_PRIVATE_KEY` on the server. Store the private key as one environment value; escaped `\n` sequences are converted to line breaks at startup. Do not put service-account files or secrets in the repository.
+The mobile app signs in with Google using Firebase Authentication, then sends its Firebase ID token as `Authorization: Bearer <token>`. For local development, either set `GOOGLE_APPLICATION_CREDENTIALS` to a Firebase Admin service-account JSON file outside this repository, or set `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, and `FIREBASE_PRIVATE_KEY`. Escaped `\n` sequences in the private key are converted to line breaks at startup. The Android `google-services.json` is not a service-account credential. Do not commit service-account files or secrets.
 
 `POST /api/v1/auth/sync` verifies the token and creates or refreshes a mobile-user profile. Admin login is separate at `POST /api/v1/admin/auth/login`; admin passwords use scrypt hashes and signed eight-hour sessions. Only a super admin can create or manage admin accounts. Ordinary Google sign-in always creates a `user` role.
 
@@ -36,7 +36,7 @@ Admins can create, edit, publish, archive, and delete banners with a name, Cloud
 
 Configure `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, and `RAZORPAY_WEBHOOK_SECRET` in the backend `.env`; the secret values are never sent to the app. In the Razorpay dashboard, register `POST /api/v1/webhooks/razorpay` and subscribe to `payment.captured` and `payment.failed`. The admin panel's Premium offer screen lets a super admin set the one-time INR price and pause new purchases. Successful capture grants lifetime access to that user's company directory.
 
-The future mobile client can call `GET /api/v1/premium/offer`, create a server-priced order with `POST /api/v1/premium/orders`, open Razorpay Checkout using the returned `keyId`, `orderId`, `amount`, and `currency`, then submit the Checkout response to `POST /api/v1/premium/verify`. Firebase bearer authentication is required. `GET /api/v1/premium/me` reports access. `GET /api/v1/companies` and `GET /api/v1/companies/:id` require an active entitlement. The payment ledger is available at `GET /api/v1/admin/payments`; it is read-only in the admin panel.
+The mobile app calls `GET /api/v1/premium/offer`, creates a server-priced order with `POST /api/v1/premium/orders`, opens Razorpay Checkout using the returned `keyId`, `orderId`, `amount`, and `currency`, then submits the Checkout response to `POST /api/v1/premium/verify`. The app never contains the Razorpay key secret and does not hardcode a key ID. Firebase bearer authentication is required. `GET /api/v1/premium/me` reports access. `GET /api/v1/companies` and `GET /api/v1/companies/:id` require an active entitlement. The payment ledger is available at `GET /api/v1/admin/payments`; it is read-only in the admin panel.
 
 ## API conventions
 
@@ -53,6 +53,6 @@ Full route catalogue and implementation assumptions are in [FRD_IMPLEMENTATION.m
 
 ## Security and launch operations
 
-Set `NODE_ENV=production`, terminate TLS at the hosting/load-balancer layer, configure explicit `CORS_ORIGINS`, use managed secret storage, and configure MongoDB backups, restore checks, monitoring, and error reporting. Do not log bearer tokens. Admin roles are not granted by this API.
+Set `NODE_ENV=production`, terminate TLS at the hosting/load-balancer layer, use managed secret storage, and configure MongoDB backups, restore checks, monitoring, and error reporting. CORS allows all origins without credentialed cookies; protected endpoints still require bearer tokens. Do not log bearer tokens. Admin roles are not granted by this API.
 
 This repository does not create Firebase or MongoDB infrastructure. Those environments, credentials, app registrations, privacy policy, terms, and operational verification practices must be set up before production release.

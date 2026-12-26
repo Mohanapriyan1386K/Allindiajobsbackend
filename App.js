@@ -30,15 +30,7 @@ function createApp() {
   app.disable('x-powered-by');
   if (env.nodeEnv === 'production') app.set('trust proxy', 1);
   app.use(helmet());
-  app.use(cors({
-    origin(origin, callback) {
-      if (!origin || env.corsOrigins.includes(origin)) return callback(null, true);
-      const error = new Error('Origin is not allowed by CORS');
-      error.status = 403;
-      return callback(error);
-    },
-    credentials: true,
-  }));
+  app.use(cors());
   app.use(express.json({ limit: '1mb', strict: true, verify(req, res, buffer) {
     if (req.originalUrl?.startsWith('/api/v1/webhooks/razorpay')) req.rawBody = Buffer.from(buffer);
   } }));
