@@ -13,6 +13,7 @@ function getFirebaseAuth() {
   if (!hasServiceAccount && !hasApplicationCredentials) {
     const error = new Error('Firebase Admin is not configured');
     error.status = 503;
+    error.publicMessage = 'Google sign-in sync is not configured on the server. Add Firebase Admin credentials and restart the backend.';
     throw error;
   }
   const credential = hasServiceAccount

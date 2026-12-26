@@ -23,7 +23,12 @@ function errorHandler(error, req, res, next) {
     details = [{ field: Object.keys(error.keyPattern || {})[0], message }];
   }
   if (status >= 500) console.error(`[${req.method} ${req.originalUrl}]`, error);
-  const body = { success: false, message: status >= 500 ? 'Unexpected server error' : message };
+  const body = {
+    success: false,
+    message: typeof error.publicMessage === 'string'
+      ? error.publicMessage
+      : status >= 500 ? 'Unexpected server error' : message,
+  };
   if (details) body.errors = details;
   res.status(status).json(body);
 }
